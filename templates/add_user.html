@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add User - Serious Fantasy Scoreboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1f2937;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(236, 72, 153, 0.1));
+            z-index: -1;
+            opacity: 0.2;
+        }
+        .container {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #06b6d4, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.3);
+            animation: fadeIn 1s ease-out;
+        }
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #1f2937;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+        .btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+        .input {
+            transition: all 0.2s ease;
+        }
+        .input:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.3);
+            transform: scale(1.02);
+        }
+        table tr {
+            transition: background-color 0.2s ease;
+        }
+        table tbody tr:hover {
+            background: #e0f2fe;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-overlay"></div>
+    <div class="container">
+        <div class="card p-8 sm:p-10">
+            <h1 class="text-center mb-8">Add User</h1>
+
+            <!-- Add User Form -->
+            <div class="card p-6 mb-10">
+                <h2 class="mb-4">Add New User</h2>
+                <form method="POST" class="flex flex-col gap-4">
+                    <input type="text" name="name" placeholder="Enter user name" class="input px-4 py-3 border border-gray-300 rounded-lg text-gray-600 focus:border-cyan-500" required>
+                    <button type="submit" class="btn bg-gradient-to-r from-pink-500 to-purple-500 text-white px-6 py-3 rounded-lg font-medium" >Add User</button>
+                </form>
+            </div>
+
+            <!-- Users List -->
+            {% if users %}
+            <div class="card p-6">
+                <h2 class="mb-4">Existing Users</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto border-collapse">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-cyan-100 to-purple-100">
+                                <th class="px-6 py-4 text-left text-gray-700 font-semibold">Name</th>
+                                <th class="px-6 py-4 text-left text-gray-700 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr class="border-t border-gray-200">
+                                <td class="px-6 py-4 text-gray-600">{{ user.name }}</td>
+                                <td class="px-6 py-4 text-gray-600">
+                                    <a href="{{ url_for('edit_user', user_id=user.id) }}" class="text-cyan-600 hover:text-cyan-800 mr-4">Edit</a>
+                                    <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" class="inline">
+                                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Are you sure you want to delete {{ user.name }}?')">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-gray-600 text-lg mb-10">No users available.</p>
+            {% endif %}
+
+            <!-- Navigation -->
+            <div class="flex flex-wrap gap-4 justify-center mt-6">
+                <a href="{{ url_for('index') }}" class="btn bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-6 py-3 rounded-lg font-medium">Back to Home</a>
+                <a href="{{ url_for('add_result') }}" class="btn bg-gradient-to-r from-orange-500 to-yellow-500 text-white px-6 py-3 rounded-lg font-medium">Add Result</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
