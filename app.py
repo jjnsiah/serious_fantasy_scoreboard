@@ -1,18 +1,20 @@
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
+import os
 
 # Initialize Flask app for Fantasy Scoreboard
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///fantasy.db'
+db_uri = os.environ.get('DATABASE_URL', 'sqlite:///fantasy.db')
+if db_uri.startswith('postgres://'):
+    db_uri = db_uri.replace('postgres://', 'postgresql://')  # Fix for SQLAlchemy
+app.config['SQLALCHEMY_DATABASE_URI'] = db_uri
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
-
 
 # Database models for Fantasy Scoreboard
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), unique=True, nullable=False)
-
 
 class Competition(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -20,18 +22,15 @@ class Competition(db.Model):
     year = db.Column(db.Integer, nullable=False)
     __table_args__ = (db.UniqueConstraint('name', 'year', name='unique_comp_year'),)
 
-
 class Result(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     comp_id = db.Column(db.Integer, db.ForeignKey('competition.id'), nullable=False)
     points = db.Column(db.Integer, nullable=False, default=0)
 
-
 # Create database tables if they don't exist
 with app.app_context():
     db.create_all()
-
 
 # Home page: Show points table and charts for Fantasy Scoreboard
 @app.route('/', methods=['GET', 'POST'])
@@ -267,4 +266,4 @@ def delete_comp(comp_id):
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
